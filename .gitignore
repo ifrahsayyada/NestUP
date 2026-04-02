@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+backend/dist/
+frontend/dist/
+
+# Database
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/prisma/migrations/
+
+# Environment
+backend/.env
+
+# Project files (not for repo)
+.agent/
+NestUp_Assignment.pdf
+pdf_text.txt
+work-process-tracker.md
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Misc
+backend/errors.txt
+backend/tsc-errors.txt
+backend/errors-utf8.txt

@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  role          String         // admin | member
+  email         String         @unique
+  password_hash String
+  skills        UserSkill[]
+  workItems     WorkItem[]     @relation("Assignee")
+}
+
+model UserSkill {
+  id      String @id @default(uuid())
+  userId  String
+  skill   String
+  user    User   @relation(fields: [userId], references: [id])
+}
+
+model WorkItem {
+  id           String             @id @default(uuid())
+  title        String
+  description  String
+  priority     String             // low | medium | high | critical
+  progress     Int                @default(0) // 0-100
+  status       String             @default("blocked") // blocked | in-progress | done
+  blockedReason String?
+  assigneeId   String
+  assignee     User               @relation("Assignee", fields: [assigneeId], references: [id])
+  skills       WorkItemSkill[]
+  
+  // Dependencies where THIS work item is the predecessor (blocking others)
+  blocking     Dependency[]       @relation("Predecessor")
+  
+  // Dependencies where THIS work item is the successor (blocked by others)
+  blockedBy    Dependency[]       @relation("Successor")
+}
+
+model WorkItemSkill {
+  id         String   @id @default(uuid())
+  workItemId String
+  skill      String
+  workItem   WorkItem @relation(fields: [workItemId], references: [id])
+}
+
+model Dependency {
+  id             String   @id @default(uuid())
+  predecessorId  String
+  successorId    String
+  type           String   // partial | full
+  threshold      Int      @default(100)
+  
+  predecessor    WorkItem @relation("Predecessor", fields: [predecessorId], references: [id])
+  successor      WorkItem @relation("Successor", fields: [successorId], references: [id])
+
+  @@unique([predecessorId, successorId])
+}
